@@ -1,7 +1,7 @@
 ---
 id: the-phoenix-project
 title: "《凤凰项目：一个IT运维的传奇故事（修订版）》书摘"
-description: "第四部分取自《》，对正问小说中的方法论进行了归纳"
+description: "第四部分取自《DevOps实践指南》，对正文小说中的方法论进行了归纳"
 date: 2026.12.06 10:34
 categories:
     - Book
