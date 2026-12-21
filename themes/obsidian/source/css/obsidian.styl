@@ -2974,29 +2974,18 @@ h1.title {
 
   a {
     color: #556ff3;
-    transition: all 200ms ease-in-out;
-    position: relative;
+    transition: color 200ms ease-in-out, background-size 200ms cubic-bezier(0, .8, .13, 1);
     font-weight: 900;
-
-    &:after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      top: 65%;
-      left: -0.1em;
-      right: -0.1em;
-      bottom: 0;
-      transition: top 200ms cubic-bezier(0, .8, .13, 1);
-      background: var(--secondary);
-      opacity: .3;
-    }
+    background-image: linear-gradient(rgba(14, 210, 247, 0.3), rgba(14, 210, 247, 0.3));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 35%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 
     &:hover {
       color: var(--secondary);
-
-      &:after {
-        top: 0;
-      }
+      background-size: 100% 100%;
     }
   }
 
@@ -3153,6 +3142,7 @@ h1.title {
   }
 
   img {
+    margin: 0 auto;
     cursor: pointer;
     border-radius: 8px;
   }
