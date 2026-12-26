@@ -1,0 +1,583 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN" class="loading">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>【译】拆解与探索 Apple 的 MagSafe 连接器 - Alpha Hinex&#39;s Blog</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="google" content="notranslate" />
+    <meta name="keywords" content="Java, JavaScript, Spring, Html5, NoSQL, Docker, DevOps,MagSafe, MagSafe 2, Apple, teardown, 1-Wire, DS2413, charger, ID, Arduino, LED"> 
+    <meta name="description" content="
+原文地址：https://www.righto.com/2013/06/teardown-and-exploration-of-magsafe.html
+原文作者：Ken Shirriff
+
+
+H,"> 
+    <meta name="author" content="Alpha Hinex"> 
+
+    <meta name="msvalidate.01" content="D769824B4D44C14A4C777A6EC4E898FC"> 
+    <meta name="baidu-site-verification" content="TimiEK4Y9V"> 
+    <meta name="google-site-verification" content="B-WME81HWSnMIkZZxcxv7bVI6yjbpAFKvifi2X-EkzQ"> 
+
+    <link rel="alternative" href="atom.xml" title="Alpha Hinex&#39;s Blog" type="application/atom+xml"> 
+    <link rel="icon" href="/img/favicon.png"> 
+    <link href="https://fonts.loli.net/css?family=Roboto+Mono|Rubik&display=swap" rel="stylesheet">
+    
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1429596_nzgqgvnmkjb.css">
+
+    
+<link rel="stylesheet" href="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/animate.css/3.7.2/animate.min.css">
+
+    
+<link rel="stylesheet" href="/css/share.min.css">
+
+    
+<link rel="stylesheet" href="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/codemirror.min.css">
+
+    
+<link rel="stylesheet" href="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/theme/dracula.css">
+
+    
+<link rel="stylesheet" href="/css/obsidian.css">
+
+    
+<link rel="stylesheet" href="/css/ball-atom.min.css">
+
+<meta name="generator" content="Hexo 4.2.1"></head>
+
+
+<body class="loading">
+    <div class="loader">
+        <div class="la-ball-atom la-2x">
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+    </div>
+    <span id="config-title" style="display:none">Alpha Hinex&#39;s Blog</span>
+    <div id="loader"></div>
+    <div id="single">
+    <div class="scrollbar gradient-bg-rev"></div>
+<div id="top" style="display: block;">
+    <div class="bar" style="width: 0;"></div>
+    <div class="navigation animated fadeIn fast delay-1s">
+        <img id="home-icon" class="icon-home" src="/img/favicon.png" alt="" data-url="https://AlphaHinex.github.io">
+        <div id="play-icon" title="Play/Pause" class="iconfont icon-play"></div>
+        <h3 class="subtitle">【译】拆解与探索 Apple 的 MagSafe 连接器</h3>
+        <div class="social">
+            <!--        <div class="like-icon">-->
+            <!--            <a href="javascript:;" class="likeThis active"><span class="icon-like"></span><span class="count">76</span></a>-->
+            <!--        </div>-->
+            <div>
+                <div class="share">
+                    
+                        <a href="javascript:;" class="iconfont icon-share1"></a>
+                        <div class="share-component-cc" data-disabled="facebook,douban,linkedin,diandian,tencent,google"></div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="section">
+        <div class=article-header-wrapper>
+    <div class="article-header">
+        <div class="article-cover animated fadeIn" style="
+            animation-delay: 600ms;
+            animation-duration: 1.2s;
+            background-image: 
+                radial-gradient(ellipse closest-side, rgba(0, 0, 0, 0.65), #100e17),
+                url(/contents/teardown-and-exploration-of-magsafe/1-magsafe_connector_labels.png);">
+        </div>
+        <div class="else">
+            <p class="animated fadeInDown">
+                
+                <a href="/categories/Mac"><b>「
+                    </b>MAC<b> 」</b></a>
+                
+                十二月 27, 2026
+            </p>
+            <h3 class="post-title animated fadeInDown"><a href="/2026/12/27/teardown-and-exploration-of-magsafe/" title="【译】拆解与探索 Apple 的 MagSafe 连接器" class="">【译】拆解与探索 Apple 的 MagSafe 连接器</a>
+            </h3>
+            
+            <p class="post-count animated fadeInDown">
+                
+                <span>
+                    <b class="iconfont icon-text2"></b> <i>文章字数</i>
+                    22k
+                </span>
+                
+                
+                <span>
+                    <b class="iconfont icon-timer__s"></b> <i>阅读约需</i>
+                    20 mins.
+                </span>
+                
+                
+                
+                <span id="busuanzi_page_pv_container" style="display: flex;">
+                    <b class="iconfont icon-read"></b> <i>阅读次数</i>
+                    <span id="busuanzi_value_page_pv"></span>
+                </span>
+                
+            </p>
+            
+            
+            <ul class="animated fadeInDown post-tags-list" itemprop="keywords"><li class="animated fadeInDown post-tags-list-item"><a class="animated fadeInDown post-tags-list-link" href="/tags/Hardware/" rel="tag">Hardware</a></li><li class="animated fadeInDown post-tags-list-item"><a class="animated fadeInDown post-tags-list-link" href="/tags/Mac/" rel="tag">Mac</a></li></ul>
+            
+        </div>
+    </div>
+</div>
+
+<div class="screen-gradient-after">
+    <div class="screen-gradient-content">
+        <div class="screen-gradient-content-inside">
+            <div class="bold-underline-links screen-gradient-sponsor">
+                <p>
+                    <span class="animated fadeIn delay-1s"></span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="article">
+    <div class='main'>
+        <div class="content markdown animated fadeIn">
+            <ul>
+<li>原文地址：<a href="https://www.righto.com/2013/06/teardown-and-exploration-of-magsafe.html" target="_blank" rel="noopener">https://www.righto.com/2013/06/teardown-and-exploration-of-magsafe.html</a></li>
+<li>原文作者：<a href="https://www.righto.com/" target="_blank" rel="noopener">Ken Shirriff</a></li>
+</ul>
+<hr>
+<p>Have you ever wondered what’s inside a Mac’s Magsafe connector? What controls the light? How does the Mac know what kind of charger it is? This article looks inside the Magsafe connector and answers those questions.</p>
+<p>你是否曾好奇过 Mac 的 MagSafe 连接器里究竟有什么？是什么在控制指示灯？Mac 又是如何识别充电器类型的？本文会带你深入 MagSafe 连接器内部，并逐一解答这些问题。</p>
+<p>The Magsafe connector (introduced by Apple in 2006) is very convenient. It snaps on magnetically and disconnects if you pull on it. In addition it is symmetrical so you don’t need to worry about what side is up. A small LED on the connector changes color to indicate the charging status.</p>
+<p>MagSafe 连接器（Apple 于 2006 年推出）非常方便。它通过磁力吸附，一拉就能断开。此外它还是对称的，所以不必担心哪一面朝上。连接器上的一个小 LED 会改变颜色来指示充电状态。</p>
+<p>The picture below shows the newer Magsafe 2 connector, which is slimmer. Note how the pins are arranged symmetrically; this allows the connector to be plugged in with either side on top. The charger and computer communicate through the adapter sense pin (also called the charge control pin), which this article will explain in detail below. The two ground pins are slightly longer than the others so they make contact first when you plug in the connector (the same as USB).</p>
+<p>下图展示的是较新的 MagSafe 2 连接器，它更纤薄。注意引脚是如何对称排列的；这使得连接器正反两面都可以插入。充电器和电脑通过适配器检测引脚（也称充电控制引脚）进行通信，本文将在下文详细解释这一点。两个接地引脚比其他引脚略长，因此在插入连接器时它们会最先接触（与 USB 相同）。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/1-magsafe_connector_labels.png" alt="The pins of a Magsafe 2 connector. The pins are arranged symmetrically, so the connector can be plugged in either way."></p>
+<p><em>MagSafe 2 连接器的引脚。引脚呈对称排列，因此连接器正反两面均可插入。</em></p>
+<h2 id="MagSafe-连接器拆解（Magsafe-connector-teardown）"><a href="#MagSafe-连接器拆解（Magsafe-connector-teardown）" class="headerlink" title="MagSafe 连接器拆解（Magsafe connector teardown）"></a>MagSafe 连接器拆解（Magsafe connector teardown）</h2><p>I had a Magsafe cable that malfunctioned, burning the power pins as you can see in the photo below, so I figured I’d tear it down and see what’s inside. The connector below is an older Magsafe; notice the slightly different shape compared to the Magsafe 2 above. Also note that the middle adapter sense pin is much smaller than the pins, unlike the Magsafe 2.</p>
+<p>我有一根出了故障的 MagSafe 线缆，它的电源引脚被烧坏了，如下图所示，于是我决定把它拆开看看里面有什么。下面的连接器是较老款的 MagSafe；注意它的形状与上面的 MagSafe 2 略有不同。另外，中间的适配器检测引脚比其余引脚小得多，这一点也与 MagSafe 2 不同。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/magsafe_charred.png" alt="A Magsafe connector with burnt pins."></p>
+<p><em>一个引脚被烧坏的 MagSafe 连接器。</em></p>
+<p>Removing the outer plastic shell reveals a block of soft waxy plastic, maybe polyethylene, that helps diffuse the light from the LEDs and protects the circuit underneath.</p>
+<p>去掉外层塑料壳后，可以看到一块柔软的蜡状塑料，可能是聚乙烯，它有助于散射 LED 发出的光，并保护下面的电路。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/magsafe_inside.png" alt="A Magsafe connector with the plastic case removed. In front is the metal holder of the pins. Behind it is the circuit board encased in plastic. The power cable exits from the back."></p>
+<p><em>一个拆掉塑料外壳的 MagSafe 连接器。前方是固定引脚的金属支架，后方是包裹在塑料中的电路板。电源线从后部伸出。</em></p>
+<p>Cutting through the soft plastic block reveals a circuit board, protected by a thin clear plastic coating. The charger wires are soldered onto the back of this board. Only two wires - power and ground - go to the charger unit. There is no data communication via the adapter sense pin with the charger unit itself.</p>
+<p>切开这块软塑料后，露出一块电路板，表面覆盖着一层透明的薄塑料保护层。充电器的导线焊接在这块板的背面。只有两根导线 —— 电源线和地线 —— 通向充电器本体。适配器检测引脚并不与充电器本体进行数据通信。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/magsafe_inside2.png" alt="After removing more plastic, the circuit board inside a Magsafe connector is visible. The power cable is soldered onto the board."></p>
+<p><em>去掉更多塑料后，MagSafe 连接器内部的电路板就显露出来了。电源线焊接在电路板上。</em></p>
+<p>Disassembling the connector shows the spring-loaded “Pogo pins” that form the physical connection to the Mac. The plastic pieces hold the pins in place. The block of metal on the left is not magnetized, but is attracted by the strong magnet in the Mac’s connector.</p>
+<p>拆开连接器后，可以看到构成与 Mac 物理连接的弹簧式“<a href="https://en.wikipedia.org/wiki/Pogo_pin" target="_blank" rel="noopener">Pogo 引脚</a>”（弹簧针）。塑料部件将引脚固定在原位。左侧的金属块本身没有磁性，但会被 Mac 端连接器中的强磁铁吸引。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/magsafe_connector_exploded.png" alt="The spring-loaded &#39;pogo pins&#39; inside a Magsafe connector."></p>
+<p>The circuit board inside the Magsafe connector is very small, as you can see below. In the middle are two LEDs, orange/red and green. Two identical LEDs are on the other side. The tiny chip on the left is a DS2413 1-Wire Dual Channel Addressable Switch. This chip has two functions. It switches the status LEDs on and off (that’s the “dual channel switch” part). It also provides the ID value to the Mac indicating the charger specifications and serial number.</p>
+<p>正如你在下面看到的，MagSafe 连接器内部的电路板非常小。中间是两颗 LED，一颗橙/红色，一颗绿色。另一面还有两颗相同的 LED。左侧那颗微小的芯片是 <a href="http://www.maximintegrated.com/datasheet/index.mvp/id/4588" target="_blank" rel="noopener">DS2413 1-Wire 双通道可寻址开关</a>。这颗芯片有两个功能。一是控制状态指示 LED 的亮灭（这就是“双通道开关”的部分）。二是向 Mac 提供 ID 值，表明充电器的规格和序列号。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/1-magsafe_on_penny.png" alt="The circuit board inside a Magsafe connector is very small. There are two LEDs on each side. The chip is a DS2413 1-Wire switch."></p>
+<p>The chip uses the 1-Wire protocol, which is a clever system for connecting low-speed devices through a single wire (plus ground). The 1-Wire system is convenient here since the Mac can communicate with the Magsafe through the single adapter sense pin.</p>
+<p>这颗芯片使用 <a href="https://en.wikipedia.org/wiki/1-Wire" target="_blank" rel="noopener">1-Wire 协议</a>，这是一个巧妙的系统，可以通过单根导线（加上地线）连接低速设备。1-Wire 系统在这里很方便，因为 Mac 可以通过单一的适配器检测引脚与 MagSafe 通信。</p>
+<h2 id="理解充电器的-ID-代码（Understanding-the-charger’s-ID-code）"><a href="#理解充电器的-ID-代码（Understanding-the-charger’s-ID-code）" class="headerlink" title="理解充电器的 ID 代码（Understanding the charger’s ID code）"></a>理解充电器的 ID 代码（Understanding the charger’s ID code）</h2><p>You can easily pull up the charger information on a Mac (Go to “About this Mac”, “More Info…”, “System Report…”, “Power”), but much of the information is puzzling. The wattage and serial number make sense, but what about the ID, Revision, and Family? It turns out that these are part of the 1-Wire protocol used by the chip inside the connector.</p>
+<p>在 Mac 上你可以轻松查看充电器信息（依次进入“关于本机”、“更多信息…”、“系统报告…”、“电源”），但其中很多信息令人费解。瓦数和序列号很好理解，但 ID、Revision 和 Family 又是什么呢？原来，它们都是连接器内部芯片所用 1-Wire 协议的一部分。</p>
+<p>Every chip in the 1-Wire family has a unique 64-bit ID that is individually laser-programmed into the chip. In the 1-Wire standard, the 64-bit ID consists of an 8-bit family code identifying the type of 1-Wire device, a 48-bit unique serial number, and an 8-bit non-cryptographic CRC checksum that verifies the ID number is correct. Companies (such as Apple) can customize the ID numbers: the top 12 bits of the serial number are used as a customer ID, the next 12 bits are data specified by the customer, and the remaining 24 bits are the serial number.</p>
+<p>1-Wire 系列中的每颗芯片都有一个唯一的 64 位 ID，由激光单独烧录进芯片。在 <a href="http://www.maximintegrated.com/app-notes/index.mvp/id/1796" target="_blank" rel="noopener">1-Wire 标准</a>中，64 位 ID 由三部分组成：标识 1-Wire 设备类型的 8 位 family code、48 位唯一序列号，以及用于校验 ID 编号是否正确的 8 位非加密 CRC 校验和。公司（如 Apple）可以<a href="http://pdfserv.maximintegrated.com/en/an/AN937.pdf" target="_blank" rel="noopener">自定义</a> ID 编号：序列号的前 12 位用作客户 ID，接下来的 12 位是客户指定的数据，剩余的 24 位是序列号。</p>
+<p>With this information, the Mac’s AC charger information now makes sense and the diagram below shows how the 64-bit ID maps onto the charger information. The ID field 100 is the customer ID indicating Apple. The wattage and revision are in the 12 bits of customer data (hex 3C is 60 decimal, indicating 60 watts). The Family code BA is the 1-Wire family code for the DS2413 chip. Thus, much of the AC charger information presented by the Mac is actually low-level information about the 1-Wire chip.</p>
+<p>有了这些信息，Mac 显示的 AC 充电器信息就说得通了，下图展示了 64 位 ID 如何映射到这些充电器信息上。ID 字段 100 是表示 Apple 的客户 ID。瓦数和修订版本位于 12 位客户数据中（十六进制 3C 即十进制 60，表示 60 瓦）。Family code BA 是 DS2413 芯片的 <a href="http://www.maximintegrated.com/app-notes/index.mvp/id/155" target="_blank" rel="noopener">1-Wire family code</a>。因此，Mac 显示的 AC 充电器信息中，很大一部分实际上是关于这颗 1-Wire 芯片的底层信息。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/60W_diagram.png" alt="The 1-Wire chip inside a Magsafe connector has a 64-bit ID code. This ID maps directly onto the charger properties displayed under &#39;About this Mac&#39;."></p>
+<p><em>The 1-Wire chip inside a Magsafe connector has a 64-bit ID code. This ID maps directly onto the charger properties displayed under ‘About this Mac’.</em></p>
+<p><em>MagSafe 连接器内部的 1-Wire 芯片有一个 64 位 ID 代码。这个 ID 直接映射到“关于本机”中显示的充电器属性。</em></p>
+<p>There are a few complications as the diagram below shows. Later chargers use the family code 85 for some reason. This doesn’t indicate an 85 watt charger. It also doesn’t indicate the family of the 1-Wire device, so it may be an arbitrary number. For Magsafe 2 chargers, the customer ID is 7A1 for a 45 watt charger, 921 for a 60 watt charger, and AA1 for an 85 watt charger. It’s strange to use separate customer IDs for the different models. Even stranger, for an 85 watt charger the wattage field in the ID contains 60 (3C hex) not 85, even though 85 watts shows up on the info screen. The Revision is also dropped from the info screen for later chargers.</p>
+<p>下图所示里还有一些复杂的情况。较晚的充电器出于某种原因使用了 family code 85。这并不表示它是 85 瓦充电器。它也不表示 1-Wire 设备所属的系列，所以这可能只是一个任意数字。对于 MagSafe 2 充电器，45 瓦充电器的客户 ID 是 7A1，60 瓦的是 921，85 瓦的是 AA1。为不同型号使用不同的客户 ID 很奇怪。更奇怪的是，对于 85 瓦充电器，ID 中的瓦数字段填的是 60（十六进制 3C）而不是 85，尽管信息屏幕上显示的是 85 瓦。此外，较晚的充电器在信息屏幕中也不再显示 Revision。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/85W_diagram.png" alt="In a Magsafe 2 connector, the 64-bit ID maps onto the charger properties displayed under &#39;About this Mac&#39;. For some reason, the &#39;Customer data&#39; gives a lower wattage."></p>
+<p><em>In a Magsafe 2 connector, the 64-bit ID maps onto the charger properties displayed under ‘About this Mac’. For some reason, the ‘Customer data’ gives a lower wattage.</em></p>
+<p><em>在 MagSafe 2 连接器中，64 位 ID 映射到“关于本机”中显示的充电器属性上。不知为何，“客户数据”给出的瓦数偏低。</em></p>
+<h2 id="如何读取-ID-编号（How-to-read-the-ID-number）"><a href="#如何读取-ID-编号（How-to-read-the-ID-number）" class="headerlink" title="如何读取 ID 编号（How to read the ID number）"></a>如何读取 ID 编号（How to read the ID number）</h2><p>It’s very easy to read the ID number from a Magsafe connector using an Arduino board and a single 2K pullup resistor, along with Paul Stoffregen’s Arduino 1-Wire library and a simple Arduino program.</p>
+<p>使用一块 <a href="http://www.arduino.cc/" target="_blank" rel="noopener">Arduino 开发板</a>和一只 2K 上拉电阻，再配合 Paul Stoffregen 的 <a href="http://www.pjrc.com/teensy/td_libs_OneWire.html" target="_blank" rel="noopener">Arduino 1-Wire 库</a>以及一个<a href="https://static.righto.com/files/magsafe_read.ino" target="_blank" rel="noopener">简单的 Arduino 程序</a>，就可以非常轻松地从 MagSafe 连接器读取 ID 编号。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/onewire_circuit.png" alt="The circuit to access a 1-Wire chip from an Arduino is trivial - just a 2K pullup resistor."></p>
+<p><em>The circuit to access a 1-Wire chip from an Arduino is trivial - just a 2K pullup resistor.</em></p>
+<p><em>从 Arduino 访问 1-Wire 芯片的电路非常简单 —— 只需要一只 2K 上拉电阻。</em></p>
+<p>Touching the ground wire to an outer ground pin of the Magsafe connector and the data wire to the inner adapter sense pin will let the Arduino immediately read and display the 64-bit ID number. The charger does not need to be plugged in to the wall - and in fact I recommend not plugging it in - since one interesting feature of the 1-Wire protocol is the device can power itself parasitically off the data wire, without a separate power source.</p>
+<p>将地线接触 MagSafe 连接器外侧的接地引脚，并将数据线接触内侧的适配器检测引脚，Arduino 就能立即读取并显示 64 位 ID 编号。充电器不需要插入墙上插座 —— 事实上我建议不要插 —— 因为 1-Wire 协议有一个有趣的特点：设备可以从数据线上“寄生”取电，而不需要单独的电源。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/magsafe_probing.png" alt="The 64-bit ID can be read out of a Magsafe connector by probing the outer pin with ground, and the middle pin with the 1-Wire data line."></p>
+<p><em>The 64-bit ID can be read out of a Magsafe connector by probing the outer pin with ground, and the middle pin with the 1-Wire data line.</em></p>
+<p><em>只要将外侧引脚接地、中间的引脚接 1-Wire 数据线，就可以从 MagSafe 连接器中读出 64 位 ID。</em></p>
+<p>To make things more convenient, the serial number can be displayed on an LCD display. The circuit looks complicated, but it’s just a tangle of wires connecting the LCD display. Using a simple program, the 64-bit ID number is displayed on the bottom line of the display. The top line is a legend indicating the components of the code: “cc” CRC check, “id.” customer id, “ww” wattage, “r” revision, “serial” serial number, and “ff” family. The number below corresponds to an 85 watt charger (55 hex = 85 decimal).</p>
+<p>为了方便，还可以将序列号显示在 LCD 显示屏上。电路看起来复杂，其实只是一团 <a href="http://www.dreamdealer.nl/tutorials/connecting_a_1602a_lcd_display_and_a_light_sensor_to_arduino_uno.html" target="_blank" rel="noopener">连接 LCD 显示屏</a>的导线。使用<a href="https://static.righto.com/files/magsafe_lcd.ino" target="_blank" rel="noopener">一个简单的程序</a>，64 位 ID 编号就会显示在屏幕的最后一行。第一行的图例说明了代码的各个组成部分：“cc” 表示 CRC 校验，“id.” 表示客户 ID，“ww” 表示瓦数，“r” 表示修订版本，“serial” 表示序列号，“ff” 表示 family。下面的数字对应一个 85 瓦充电器（十六进制 55 = 十进制 85）。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/magsafe_lcd_reader.png" alt="A 1-Wire ID reader with LCD display. Touching the wires to the contacts of the Magsafe connector displays the ID code on the bottom line of the display. The top line indicates the components of the code: CRC check, customer id, wattage, revision, serial number, and family."></p>
+<p><em>A 1-Wire ID reader with LCD display. Touching the wires to the contacts of the Magsafe connector displays the ID code on the bottom line of the display. The top line indicates the components of the code: CRC check, customer id, wattage, revision, serial number, and family.</em></p>
+<p><em>带 LCD 显示屏的 1-Wire ID 读取器。将导线触到 MagSafe 连接器的触点上，显示屏最后一行就会显示 ID 代码。第一行标明代码的各个组成部分：CRC 校验、客户 ID、瓦数、修订版本、序列号和 family。</em></p>
+<h2 id="控制-MagSafe-状态指示灯（Controlling-the-Magsafe-status-light）"><a href="#控制-MagSafe-状态指示灯（Controlling-the-Magsafe-status-light）" class="headerlink" title="控制 MagSafe 状态指示灯（Controlling the Magsafe status light）"></a>控制 MagSafe 状态指示灯（Controlling the Magsafe status light）</h2><p>The Mac controls the status light in the Magsafe connector by sending commands through the adapter sense pin to the 1-Wire DS2413 switch IC to turn the two pairs of LEDs on or off. By sending the appropriate commands to the IC through the adapter sense pin, an Arduino can control the LEDs as desired.</p>
+<p>Mac 通过适配器检测引脚向 1-Wire DS2413 开关芯片发送命令，来控制 MagSafe 连接器中的状态灯，即打开或关闭两组 LED。通过适配器检测引脚向该芯片发送相应的命令，Arduino 就可以随心所欲地控制这些 LED。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/magsafe-animated-small.gif" alt="MagSafe status LEDs"></p>
+<p>The picture below demonstrates the setup. The same simple resistor circuit as before is used to communicate with the chip, along with a simple Arduino program that sends commands via the 1-Wire protocol. These commands are described in the DS2413 datasheet but should be obvious from the program code.</p>
+<p>下图展示了这个实验装置。与之前一样，使用同样简单的电阻电路与芯片通信，再配合一个通过 1-Wire 协议发送命令的 <a href="https://static.righto.com/files/magsafe_blink.ino" target="_blank" rel="noopener">简单 Arduino 程序</a>。这些命令在 <a href="http://datasheets.maximintegrated.com/en/ds/DS2413.pdf" target="_blank" rel="noopener">DS2413 数据手册</a> 中有描述，但从程序代码中也能一目了然。</p>
+<p>I used a cable removed from a dead charger for simplicity. The LEDs are normally powered by the charger’s voltage, which I simulated with two 9-volt batteries. To hook the Arduino to the connector, this time I used a Mac DC input board that I got on eBay; this is the board in a Mac that the Magsafe connector plugs into. The only purpose of the board here is to give me a safer way to attach the wires than poking at the pins.</p>
+<p>为了简单起见，我使用了一根从坏充电器上拆下的线缆。LED 通常由充电器的电压供电，我用两节 9 伏电池来模拟。为了把 Arduino 接到连接器上，这次我使用了一块从 eBay 买来的 Mac 直流输入端电路板；这就是 Mac 上用来插入 MagSafe 连接器的那块板。这块板在这里的唯一作用，是让我能更安全地连接导线，而不是直接用探针去戳引脚。</p>
+<p><img src="/contents/teardown-and-exploration-of-magsafe/magsafe-animated.gif" alt="MagSafe status LEDs controlled by Arduino"></p>
+<p>The connector contains a pair of orange/red LEDs and a pair of green LEDs, which can be switched on and off independently. When both pairs are lit, the resulting color is yellow. Thus, the connector can display three colors. The Arduino program cycles through the three colors and off, as you can see from the pictures above.</p>
+<p>连接器中有一对橙/红色 LED 和一对绿色 LED，它们可以独立开关。当两对都亮起时，混合出的颜色是黄色。因此，这个连接器可以显示三种颜色。如上面的图片所示，Arduino 程序会循环切换这三种颜色和熄灭状态。</p>
+<h2 id="充电器启动过程（The-charger-startup-process）"><a href="#充电器启动过程（The-charger-startup-process）" class="headerlink" title="充电器启动过程（The charger startup process）"></a>充电器启动过程（The charger startup process）</h2><p>When the Magsafe connector is plugged into a Mac, a lot more happens than you might expect. I believe the following steps take place:</p>
+<ol>
+<li>The charger provides a very low current (about 100 µA) 6 volt signal on the power pins (3 volts for Magsafe 2).</li>
+<li>When the Magsafe connector is plugged into the Mac, the Mac applies a resistive load (e.g. 39.41KΩ), pulling the power input low to about 1.7 volts.</li>
+<li>The charger detects the power input has been pulled low, but not too low. (A short or a significant load will not enable the charger.) After exactly one second, the charger switches to full voltage (14.85 to 20 volts depending on model and wattage). There’s a 16-bit microprocessor inside the charger to control this and other charger functions.</li>
+<li>The Mac detects the full voltage on the power input and reads the charger ID using the 1-Wire protocol.</li>
+<li>If the Mac is happy with the charger ID, it switches the power input to the internal power conversion circuit and starts using the input power. The Mac switches on the appropriate LED on the connector using the 1-Wire protocol.</li>
+</ol>
+<p>当 MagSafe 连接器插入 Mac 时，发生的事情比你想象的要多得多。我认为会发生以下步骤：</p>
+<ol>
+<li>充电器在电源引脚上提供一个电流极低（约 100 µA）的 6 伏信号（MagSafe 2 为 3 伏）。</li>
+<li>当 MagSafe 连接器插入 Mac 时，Mac 会施加一个电阻负载（例如 39.41KΩ），把电源输入拉低到约 1.7 伏。</li>
+<li>充电器检测到电源输入被拉低，但又没有低过头。（短路或过大的负载不会启用充电器。）整整一秒后，充电器切换到全电压（14.85 到 20 伏，具体取决于型号和瓦数）。充电器内部有一个 16 位微处理器来控制这一过程和其他充电器功能。</li>
+<li>Mac 检测到电源输入上的全电压，并使用 1-Wire 协议读取充电器 ID。</li>
+<li>如果 Mac 对充电器 ID 满意，它会把电源输入切换到内部电源转换电路，并开始使用输入电源。Mac 通过 1-Wire 协议点亮连接器上相应的 LED。</li>
+</ol>
+<p>This process explains why there is a delay of a second after you connect the charger before the light turns on and the computer indicates the battery is charging. It also explains why if you measure the charger output with a voltmeter, you don’t find much voltage.</p>
+<p>这个过程解释了为什么接通充电器后，要等上一秒指示灯才会亮起、电脑才显示正在为电池充电。它也解释了为什么用电压表测量充电器输出时，几乎测不到什么电压。</p>
+<p>The complex sequence of steps provides more safety than a typical charger. Because the charger is providing extremeley low current at first, there is less risk of shorting something out while attaching the connector. Since the charger waits a full second before powering up, the Magsafe connector is likely to be firmly attached by the time full power is applied. The safety feature are not foolproof, though, as the burnt-up connector I tore apart shows.</p>
+<p>这一系列复杂的步骤比典型充电器提供了更多的安全保障。由于充电器一开始只提供极低的电流，在接上连接器时把什么东西短路的风险就更小。由于充电器要等整整一秒才上电，到全功率施加时，MagSafe 连接器很可能已经牢牢吸附好了。不过，这些安全特性并非万无一失，我拆开的那个烧毁的连接器就是明证。</p>
+<h2 id="请勿在家中尝试（Don’t-try-this-at-home）"><a href="#请勿在家中尝试（Don’t-try-this-at-home）" class="headerlink" title="请勿在家中尝试（Don’t try this at home）"></a>请勿在家中尝试（Don’t try this at home）</h2><p>Warning: I recommend you don’t try any of these experiments. 85 watts is enough to do lots of damage: blow out your Mac’s DC input board, send flames out of a component, blow fuses, or vaporize PC traces, and that’s just the things I’ve had happen to me. The Mac and charger both have various protection mechanisms, but they won’t take care of everything. Poking at your charger while it’s plugged in is a high-risk activity.</p>
+<p>警告：我建议你不要尝试这些实验。85 瓦足以造成大量破坏：烧毁你 Mac 的直流输入端电路板、让某个元件喷出火焰、烧断保险丝，或者把电路板走线直接汽化 —— 而这还只是我亲身遇到过的情况。Mac 和充电器都有各种保护机制，但它们无法应对所有情况。在充电器插着电的时候去戳它，是一项高风险操作。</p>
+<p>Reading your charger’s ID by probing the pins while it’s not plugged in is considerably safer, but I can’t guarantee it. If you mess up your charger, computer or Arduino you’re on your own.</p>
+<p>在充电器不插电的情况下，通过探测引脚来读取它的 ID 要安全得多，但我无法保证万无一失。如果你把自己的充电器、电脑或 Arduino 搞坏了，后果自负。</p>
+<h2 id="结论（Conclusions）"><a href="#结论（Conclusions）" class="headerlink" title="结论（Conclusions）"></a>结论（Conclusions）</h2><p>There’s more to the Magsafe charger connector than you might expect. The center pin of the connector - the adapter sense pin - controls a tiny chip that both identifies the charger and controls the status LED. It is part of a complex interaction between the charger and the Mac. Using an Arduino microcontroller, this chip can be accessed and controlled using the 1-Wire protocol. Is this useful? Not really, but hopefully you found it interesting.</p>
+<p>MagSafe 充电连接器里的东西比你想象的要多。连接器中间的引脚 —— 适配器检测引脚 —— 控制着一颗微小的芯片，它既能识别充电器，又能控制状态指示 LED。它是充电器与 Mac 之间复杂交互的一部分。借助 Arduino 微控制器，可以通过 1-Wire 协议访问并控制这颗芯片。这有什么用吗？其实没什么用，但希望你觉得它有趣。</p>
+
+            <!--[if lt IE 9]><script>document.createElement('audio');</script><![endif]-->
+            <audio id="audio" loop="1" preload="auto" controls="controls"
+                data-autoplay="false">
+                <source type="audio/mpeg" src="">
+            </audio>
+            
+            <ul id="audio-list" style="display:none">
+                
+                
+                <li title='0' data-url='/statics/background.mp3'></li>
+                
+                    
+            </ul>
+            
+            
+            
+    <div id='gitalk-container' class="comment link"
+        data-ae='true'
+        data-ci='54f9966b8cc9d2423ffd'
+        data-cs='504574e4532bdfa77d3e4091637ff53558408ac2'
+        data-r='AlphaHinex.github.io'
+        data-o='AlphaHinex'
+        data-a='AlphaHinex'
+        data-d=''
+    >留言</div>
+
+
+            
+            
+        </div>
+        <div class="sidebar">
+            <div class="box animated fadeInRight">
+                <div class="subbox">
+                    <img src="/img/hinex.jpg" height=300 width=300></img>
+                    <p>Alpha Hinex</p>
+                    <span>Stay Hungry. Stay Foolish.</span>
+                    <dl>
+                        <dd><a href="https://github.com/AlphaHinex" target="_blank"><span
+                                    class=" iconfont icon-github"></span></a></dd>
+                        <dd><a href="/whoami"><span class=" iconfont icon-wechat"></span></a></dd>
+                        <dd><a href="" target="_blank"><span
+                                    class=" iconfont icon-stack-overflow"></span></a></dd>
+                    </dl>
+                </div>
+                <ul>
+                    <li><a href="/">375 <p>文章</p></a></li>
+                    <li><a href="/categories">78 <p>分类</p></a></li>
+                    <li><a href="/tags">171 <p>标签</p></a></li>
+                </ul>
+            </div>
+            
+            
+            
+            <div class="box sticky animated fadeInRight faster">
+                <div id="toc" class="subbox">
+                    <h4>目录</h4>
+                    <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#MagSafe-连接器拆解（Magsafe-connector-teardown）"><span class="toc-number">1.</span> <span class="toc-text">MagSafe 连接器拆解（Magsafe connector teardown）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#理解充电器的-ID-代码（Understanding-the-charger’s-ID-code）"><span class="toc-number">2.</span> <span class="toc-text">理解充电器的 ID 代码（Understanding the charger’s ID code）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#如何读取-ID-编号（How-to-read-the-ID-number）"><span class="toc-number">3.</span> <span class="toc-text">如何读取 ID 编号（How to read the ID number）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#控制-MagSafe-状态指示灯（Controlling-the-Magsafe-status-light）"><span class="toc-number">4.</span> <span class="toc-text">控制 MagSafe 状态指示灯（Controlling the Magsafe status light）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#充电器启动过程（The-charger-startup-process）"><span class="toc-number">5.</span> <span class="toc-text">充电器启动过程（The charger startup process）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#请勿在家中尝试（Don’t-try-this-at-home）"><span class="toc-number">6.</span> <span class="toc-text">请勿在家中尝试（Don’t try this at home）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#结论（Conclusions）"><span class="toc-number">7.</span> <span class="toc-text">结论（Conclusions）</span></a></li></ol>
+                </div>
+            </div>
+            
+            
+        </div>
+    </div>
+</div>
+
+    </div>
+</div>
+    <div id="back-to-top" class="animated fadeIn faster">
+        <div class="flow"></div>
+        <span class="percentage animated fadeIn faster">0%</span>
+        <span class="iconfont icon-top02 animated fadeIn faster"></span>
+    </div>
+</body>
+<footer>
+    <p>本站访客数<span id="busuanzi_value_site_uv"></span>人次 / 本站总访问量<span id="busuanzi_value_site_pv"></span>次</p>
+    <p class="copyright" id="copyright">
+        &copy; 2026
+        <span class="gradient-text">
+            Alpha Hinex
+        </span>.
+        Powered by <a href="http://hexo.io/" title="Hexo" target="_blank" rel="noopener">Hexo</a>
+        Theme
+        <span class="gradient-text">
+            <a href="https://github.com/TriDiamond/hexo-theme-obsidian" title="Obsidian" target="_blank" rel="noopener">Obsidian</a>
+        </span>
+        <small><a href="https://github.com/TriDiamond/hexo-theme-obsidian/blob/master/CHANGELOG.md" title="v1.4.3" target="_blank" rel="noopener">v1.4.3</a></small>
+    </p>
+</footer>
+
+<script type="text/javascript" src="https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML">
+</script>
+<script>
+  MathJax.Hub.Config({
+    "HTML-CSS": {
+      preferredFont: "TeX",
+      availableFonts: ["STIX", "TeX"],
+      linebreaks: {
+        automatic: true
+      },
+      EqnChunk: (MathJax.Hub.Browser.isMobile ? 10 : 50)
+    },
+    tex2jax: {
+      inlineMath: [
+        ["$", "$"],
+        ["\\(", "\\)"]
+      ],
+      processEscapes: true,
+      ignoreClass: "tex2jax_ignore|dno",
+      skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    TeX: {
+      noUndefined: {
+        attributes: {
+          mathcolor: "red",
+          mathbackground: "#FFEEEE",
+          mathsize: "90%"
+        }
+      },
+      Macros: {
+        href: "{}"
+      }
+    },
+    messageStyle: "none"
+  });
+</script>
+<script>
+  function initialMathJax() {
+    MathJax.Hub.Queue(function () {
+      var all = MathJax.Hub.getAllJax(),
+        i;
+      // console.log(all);
+      for (i = 0; i < all.length; i += 1) {
+        console.log(all[i].SourceElement().parentNode)
+        all[i].SourceElement().parentNode.className += ' has-jax';
+      }
+    });
+  }
+
+  function reprocessMathJax() {
+    if (typeof MathJax !== 'undefined') {
+      MathJax.Hub.Queue(["Typeset", MathJax.Hub]);
+    }
+  }
+</script>
+
+
+
+    
+<link rel="stylesheet" href="/css/gitalk.css">
+
+    
+<script src="/js/gitalk.min.js"></script>
+
+
+
+<script src="/js/jquery-3.4.1.min.js"></script>
+<script src="/js/plugin.js"></script>
+<script src="/js/obsidian.js"></script>
+<script src="/js/jquery.truncate.js"></script>
+<script src="/js/search.js"></script>
+
+
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/typed.js/2.0.10/typed.min.js"></script>
+
+
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/blueimp-md5/2.12.0/js/md5.min.js"></script>
+
+
+<script src="/js/social-share.min.js"></script>
+
+
+<script src="https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/codemirror.min.js"></script>
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/javascript/javascript.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/css/css.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/xml/xml.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/htmlmixed/htmlmixed.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/clike/clike.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/php/php.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/shell/shell.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/python/python.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/groovy/groovy.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/diff/diff.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/nginx/nginx.min.js"></script>
+
+
+    
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/codemirror/5.48.4/mode/properties/properties.min.js"></script>
+
+
+
+
+    
+<script src="/js/busuanzi.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            if ($('span[id^="busuanzi_"]').length) {
+                initialBusuanzi();
+            }
+        });
+    </script>
+
+
+
+<link rel="stylesheet" href="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/photoswipe/4.1.3/photoswipe.min.css">
+<link rel="stylesheet" href="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/photoswipe/4.1.3/default-skin/default-skin.min.css">
+
+
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/photoswipe/4.1.3/photoswipe.min.js"></script>
+<script src="//mirrors.sustech.edu.cn/cdnjs/ajax/libs/photoswipe/4.1.3/photoswipe-ui-default.min.js"></script>
+
+
+<!-- Root element of PhotoSwipe. Must have class pswp. -->
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+    <!-- Background of PhotoSwipe. 
+         It's a separate element as animating opacity is faster than rgba(). -->
+    <div class="pswp__bg"></div>
+    <!-- Slides wrapper with overflow:hidden. -->
+    <div class="pswp__scroll-wrap">
+        <!-- Container that holds slides. 
+            PhotoSwipe keeps only 3 of them in the DOM to save memory.
+            Don't modify these 3 pswp__item elements, data is added later on. -->
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+        <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
+        <div class="pswp__ui pswp__ui--hidden">
+            <div class="pswp__top-bar">
+                <!--  Controls are self-explanatory. Order can be changed. -->
+                <div class="pswp__counter"></div>
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+                <button class="pswp__button pswp__button--share" title="Share"></button>
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+                <!-- Preloader demo http://codepen.io/dimsemenov/pen/yyBWoR -->
+                <!-- element will get class pswp__preloader--active when preloader is running -->
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                      <div class="pswp__preloader__cut">
+                        <div class="pswp__preloader__donut"></div>
+                      </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div> 
+            </div>
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="//www.googletagmanager.com/gtag/js?id=UA-69084811-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'UA-69084811-1');
+    </script>
+
+
+
+
+
+<script>
+    function initialTyped () {
+        var typedTextEl = $('.typed-text');
+        if (typedTextEl && typedTextEl.length > 0) {
+            var typed = new Typed('.typed-text', {
+                strings: ["Stay Hungry. Stay Foolish.", "常与同好争高下，莫与傻子论短长"],
+                typeSpeed: 90,
+                loop: true,
+                loopCount: Infinity,
+                backSpeed: 20,
+            });
+        }
+    }
+
+    if ($('.article-header') && $('.article-header').length) {
+        $(document).ready(function () {
+            initialTyped();
+        });
+    }
+</script>
+
+
+
+
+</html>
