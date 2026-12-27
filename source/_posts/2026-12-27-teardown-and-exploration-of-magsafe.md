@@ -27,7 +27,7 @@ The picture below shows the newer Magsafe 2 connector, which is slimmer. Note ho
 
 下图展示的是较新的 MagSafe 2 连接器，它更纤薄。注意引脚是如何对称排列的；这使得连接器正反两面都可以插入。充电器和电脑通过适配器检测引脚（也称充电控制引脚）进行通信，本文将在下文详细解释这一点。两个接地引脚比其他引脚略长，因此在插入连接器时它们会最先接触（与 USB 相同）。
 
-![The pins of a Magsafe 2 connector. The pins are arranged symmetrically, so the connector can be plugged in either way.](/contents/teardown-and-exploration-of-magsafe/1-magsafe_connector_labels.png)
+![The pins of a Magsafe 2 connector. The pins are arranged symmetrically, so the connector can be plugged in either way.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/1-magsafe_connector_labels.png)
 
 *MagSafe 2 连接器的引脚。引脚呈对称排列，因此连接器正反两面均可插入。*
 
@@ -37,7 +37,7 @@ I had a Magsafe cable that malfunctioned, burning the power pins as you can see 
 
 我有一根出了故障的 MagSafe 线缆，它的电源引脚被烧坏了，如下图所示，于是我决定把它拆开看看里面有什么。下面的连接器是较老款的 MagSafe；注意它的形状与上面的 MagSafe 2 略有不同。另外，中间的适配器检测引脚比其余引脚小得多，这一点也与 MagSafe 2 不同。
 
-![A Magsafe connector with burnt pins.](/contents/teardown-and-exploration-of-magsafe/magsafe_charred.png)
+![A Magsafe connector with burnt pins.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/magsafe_charred.png)
 
 *一个引脚被烧坏的 MagSafe 连接器。*
 
@@ -45,7 +45,7 @@ Removing the outer plastic shell reveals a block of soft waxy plastic, maybe pol
 
 去掉外层塑料壳后，可以看到一块柔软的蜡状塑料，可能是聚乙烯，它有助于散射 LED 发出的光，并保护下面的电路。
 
-![A Magsafe connector with the plastic case removed. In front is the metal holder of the pins. Behind it is the circuit board encased in plastic. The power cable exits from the back.](/contents/teardown-and-exploration-of-magsafe/magsafe_inside.png)
+![A Magsafe connector with the plastic case removed. In front is the metal holder of the pins. Behind it is the circuit board encased in plastic. The power cable exits from the back.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/magsafe_inside.png)
 
 *一个拆掉塑料外壳的 MagSafe 连接器。前方是固定引脚的金属支架，后方是包裹在塑料中的电路板。电源线从后部伸出。*
 
@@ -53,7 +53,7 @@ Cutting through the soft plastic block reveals a circuit board, protected by a t
 
 切开这块软塑料后，露出一块电路板，表面覆盖着一层透明的薄塑料保护层。充电器的导线焊接在这块板的背面。只有两根导线 —— 电源线和地线 —— 通向充电器本体。适配器检测引脚并不与充电器本体进行数据通信。
 
-![After removing more plastic, the circuit board inside a Magsafe connector is visible. The power cable is soldered onto the board.](/contents/teardown-and-exploration-of-magsafe/magsafe_inside2.png)
+![After removing more plastic, the circuit board inside a Magsafe connector is visible. The power cable is soldered onto the board.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/magsafe_inside2.png)
 
 *去掉更多塑料后，MagSafe 连接器内部的电路板就显露出来了。电源线焊接在电路板上。*
 
@@ -61,13 +61,13 @@ Disassembling the connector shows the spring-loaded "Pogo pins" that form the ph
 
 拆开连接器后，可以看到构成与 Mac 物理连接的弹簧式“[Pogo 引脚](https://en.wikipedia.org/wiki/Pogo_pin)”（弹簧针）。塑料部件将引脚固定在原位。左侧的金属块本身没有磁性，但会被 Mac 端连接器中的强磁铁吸引。
 
-![The spring-loaded 'pogo pins' inside a Magsafe connector.](/contents/teardown-and-exploration-of-magsafe/magsafe_connector_exploded.png)
+![The spring-loaded 'pogo pins' inside a Magsafe connector.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/magsafe_connector_exploded.png)
 
 The circuit board inside the Magsafe connector is very small, as you can see below. In the middle are two LEDs, orange/red and green. Two identical LEDs are on the other side. The tiny chip on the left is a DS2413 1-Wire Dual Channel Addressable Switch. This chip has two functions. It switches the status LEDs on and off (that's the "dual channel switch" part). It also provides the ID value to the Mac indicating the charger specifications and serial number.
 
 正如你在下面看到的，MagSafe 连接器内部的电路板非常小。中间是两颗 LED，一颗橙/红色，一颗绿色。另一面还有两颗相同的 LED。左侧那颗微小的芯片是 [DS2413 1-Wire 双通道可寻址开关](http://www.maximintegrated.com/datasheet/index.mvp/id/4588)。这颗芯片有两个功能。一是控制状态指示 LED 的亮灭（这就是“双通道开关”的部分）。二是向 Mac 提供 ID 值，表明充电器的规格和序列号。
 
-![The circuit board inside a Magsafe connector is very small. There are two LEDs on each side. The chip is a DS2413 1-Wire switch.](/contents/teardown-and-exploration-of-magsafe/1-magsafe_on_penny.png)
+![The circuit board inside a Magsafe connector is very small. There are two LEDs on each side. The chip is a DS2413 1-Wire switch.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/1-magsafe_on_penny.png)
 
 The chip uses the 1-Wire protocol, which is a clever system for connecting low-speed devices through a single wire (plus ground). The 1-Wire system is convenient here since the Mac can communicate with the Magsafe through the single adapter sense pin.
 
@@ -87,7 +87,7 @@ With this information, the Mac's AC charger information now makes sense and the 
 
 有了这些信息，Mac 显示的 AC 充电器信息就说得通了，下图展示了 64 位 ID 如何映射到这些充电器信息上。ID 字段 100 是表示 Apple 的客户 ID。瓦数和修订版本位于 12 位客户数据中（十六进制 3C 即十进制 60，表示 60 瓦）。Family code BA 是 DS2413 芯片的 [1-Wire family code](http://www.maximintegrated.com/app-notes/index.mvp/id/155)。因此，Mac 显示的 AC 充电器信息中，很大一部分实际上是关于这颗 1-Wire 芯片的底层信息。
 
-![The 1-Wire chip inside a Magsafe connector has a 64-bit ID code. This ID maps directly onto the charger properties displayed under 'About this Mac'.](/contents/teardown-and-exploration-of-magsafe/60W_diagram.png)
+![The 1-Wire chip inside a Magsafe connector has a 64-bit ID code. This ID maps directly onto the charger properties displayed under 'About this Mac'.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/60W_diagram.png)
 
 *The 1-Wire chip inside a Magsafe connector has a 64-bit ID code. This ID maps directly onto the charger properties displayed under 'About this Mac'.*
 
@@ -97,7 +97,7 @@ There are a few complications as the diagram below shows. Later chargers use the
 
 下图所示里还有一些复杂的情况。较晚的充电器出于某种原因使用了 family code 85。这并不表示它是 85 瓦充电器。它也不表示 1-Wire 设备所属的系列，所以这可能只是一个任意数字。对于 MagSafe 2 充电器，45 瓦充电器的客户 ID 是 7A1，60 瓦的是 921，85 瓦的是 AA1。为不同型号使用不同的客户 ID 很奇怪。更奇怪的是，对于 85 瓦充电器，ID 中的瓦数字段填的是 60（十六进制 3C）而不是 85，尽管信息屏幕上显示的是 85 瓦。此外，较晚的充电器在信息屏幕中也不再显示 Revision。
 
-![In a Magsafe 2 connector, the 64-bit ID maps onto the charger properties displayed under 'About this Mac'. For some reason, the 'Customer data' gives a lower wattage.](/contents/teardown-and-exploration-of-magsafe/85W_diagram.png)
+![In a Magsafe 2 connector, the 64-bit ID maps onto the charger properties displayed under 'About this Mac'. For some reason, the 'Customer data' gives a lower wattage.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/85W_diagram.png)
 
 *In a Magsafe 2 connector, the 64-bit ID maps onto the charger properties displayed under 'About this Mac'. For some reason, the 'Customer data' gives a lower wattage.*
 
@@ -109,7 +109,7 @@ It's very easy to read the ID number from a Magsafe connector using an Arduino b
 
 使用一块 [Arduino 开发板](http://www.arduino.cc/)和一只 2K 上拉电阻，再配合 Paul Stoffregen 的 [Arduino 1-Wire 库](http://www.pjrc.com/teensy/td_libs_OneWire.html)以及一个[简单的 Arduino 程序](https://static.righto.com/files/magsafe_read.ino)，就可以非常轻松地从 MagSafe 连接器读取 ID 编号。
 
-![The circuit to access a 1-Wire chip from an Arduino is trivial - just a 2K pullup resistor.](/contents/teardown-and-exploration-of-magsafe/onewire_circuit.png)
+![The circuit to access a 1-Wire chip from an Arduino is trivial - just a 2K pullup resistor.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/onewire_circuit.png)
 
 *The circuit to access a 1-Wire chip from an Arduino is trivial - just a 2K pullup resistor.*
 
@@ -119,7 +119,7 @@ Touching the ground wire to an outer ground pin of the Magsafe connector and the
 
 将地线接触 MagSafe 连接器外侧的接地引脚，并将数据线接触内侧的适配器检测引脚，Arduino 就能立即读取并显示 64 位 ID 编号。充电器不需要插入墙上插座 —— 事实上我建议不要插 —— 因为 1-Wire 协议有一个有趣的特点：设备可以从数据线上“寄生”取电，而不需要单独的电源。
 
-![The 64-bit ID can be read out of a Magsafe connector by probing the outer pin with ground, and the middle pin with the 1-Wire data line.](/contents/teardown-and-exploration-of-magsafe/magsafe_probing.png)
+![The 64-bit ID can be read out of a Magsafe connector by probing the outer pin with ground, and the middle pin with the 1-Wire data line.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/magsafe_probing.png)
 
 *The 64-bit ID can be read out of a Magsafe connector by probing the outer pin with ground, and the middle pin with the 1-Wire data line.*
 
@@ -129,7 +129,7 @@ To make things more convenient, the serial number can be displayed on an LCD dis
 
 为了方便，还可以将序列号显示在 LCD 显示屏上。电路看起来复杂，其实只是一团 [连接 LCD 显示屏](http://www.dreamdealer.nl/tutorials/connecting_a_1602a_lcd_display_and_a_light_sensor_to_arduino_uno.html)的导线。使用[一个简单的程序](https://static.righto.com/files/magsafe_lcd.ino)，64 位 ID 编号就会显示在屏幕的最后一行。第一行的图例说明了代码的各个组成部分：“cc” 表示 CRC 校验，“id.” 表示客户 ID，“ww” 表示瓦数，“r” 表示修订版本，“serial” 表示序列号，“ff” 表示 family。下面的数字对应一个 85 瓦充电器（十六进制 55 = 十进制 85）。
 
-![A 1-Wire ID reader with LCD display. Touching the wires to the contacts of the Magsafe connector displays the ID code on the bottom line of the display. The top line indicates the components of the code: CRC check, customer id, wattage, revision, serial number, and family.](/contents/teardown-and-exploration-of-magsafe/magsafe_lcd_reader.png)
+![A 1-Wire ID reader with LCD display. Touching the wires to the contacts of the Magsafe connector displays the ID code on the bottom line of the display. The top line indicates the components of the code: CRC check, customer id, wattage, revision, serial number, and family.](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/magsafe_lcd_reader.png)
 
 *A 1-Wire ID reader with LCD display. Touching the wires to the contacts of the Magsafe connector displays the ID code on the bottom line of the display. The top line indicates the components of the code: CRC check, customer id, wattage, revision, serial number, and family.*
 
@@ -141,7 +141,7 @@ The Mac controls the status light in the Magsafe connector by sending commands t
 
 Mac 通过适配器检测引脚向 1-Wire DS2413 开关芯片发送命令，来控制 MagSafe 连接器中的状态灯，即打开或关闭两组 LED。通过适配器检测引脚向该芯片发送相应的命令，Arduino 就可以随心所欲地控制这些 LED。
 
-![MagSafe status LEDs](/contents/teardown-and-exploration-of-magsafe/magsafe-animated-small.gif)
+![MagSafe status LEDs](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/magsafe-animated-small.gif)
 
 The picture below demonstrates the setup. The same simple resistor circuit as before is used to communicate with the chip, along with a simple Arduino program that sends commands via the 1-Wire protocol. These commands are described in the DS2413 datasheet but should be obvious from the program code.
 
@@ -151,7 +151,7 @@ I used a cable removed from a dead charger for simplicity. The LEDs are normally
 
 为了简单起见，我使用了一根从坏充电器上拆下的线缆。LED 通常由充电器的电压供电，我用两节 9 伏电池来模拟。为了把 Arduino 接到连接器上，这次我使用了一块从 eBay 买来的 Mac 直流输入端电路板；这就是 Mac 上用来插入 MagSafe 连接器的那块板。这块板在这里的唯一作用，是让我能更安全地连接导线，而不是直接用探针去戳引脚。
 
-![MagSafe status LEDs controlled by Arduino](/contents/teardown-and-exploration-of-magsafe/magsafe-animated.gif)
+![MagSafe status LEDs controlled by Arduino](https://alphahinex.github.io/contents/teardown-and-exploration-of-magsafe/magsafe-animated.gif)
 
 The connector contains a pair of orange/red LEDs and a pair of green LEDs, which can be switched on and off independently. When both pairs are lit, the resulting color is yellow. Thus, the connector can display three colors. The Arduino program cycles through the three colors and off, as you can see from the pictures above.
 
